@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Forest Climate Simulation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <h1>3D Forest Climate Simulation</h1>
+
+    <div class="info-box">
+
+<p>
+This simulation models the relationship between forests and environmental temperature over time using a 2D grid system. Each cell in the simulation represents either forested or deforested land, while temperature values continuously change depending on environmental conditions. The simulation demonstrates how deforestation increases heat and how reforestation helps cool the environment, showing the importance of ecological balance and forest sustainability.
+<br><br>
+Several factors influence the simulation, including solar radiation, tree cooling effects, temperature diffusion, deforestation probability, and reforestation probability. Solar radiation increases temperature, while forests naturally reduce heat. Temperature diffusion allows heat to spread between neighboring cells, creating realistic environmental interactions.
+<br><br>
+The simulation uses two main theories. Monte Carlo Probability is used to simulate random environmental events such as deforestation and reforestation. Euler’s Method or Continuous Change is used to calculate temperature updates over time by applying heating, cooling, and heat diffusion effects to each cell.
+</p>
+
+</div>
+
+    <div id="main-container">
+
+        <div id="canvas-section">
+
+            <div id="stats-bar">
+                <div class="stat-card">
+                    <div class="stat-label">Generation</div>
+                    <div class="stat-value" id="s-gen">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Avg Temp</div>
+                    <div class="stat-value" id="s-temp">25.0°C</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Forest Cells</div>
+                    <div class="stat-value" id="s-forest">36</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Status</div>
+                    <div class="stat-value" id="s-status">Paused</div>
+                </div>
+            </div>
+
+            <canvas id="c3d"></canvas>
+
+            <div id="btn-row">
+                <button class="btn btn-start" onclick="simStart()">▶ Start</button>
+                <button class="btn btn-pause" onclick="simPause()">⏸ Pause</button>
+                <button class="btn btn-reset" onclick="simReset()">↺ Reset</button>
+            </div>
+
+            <div id="legend">
+                <span class="legend-item"><span class="legend-swatch" style="background:#0044ff;"></span>Cold (0°C)</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:#882200;"></span>Hot (50°C)</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:#22cc44;"></span>Forest</span>
+                <span class="legend-item legend-hint">Drag to rotate · Scroll to zoom</span>
+            </div>
+
+        </div>
+
+        <div id="controls-panel">
+
+            <div class="panel-section-title">Parameters</div>
+
+            <div class="control-group">
+                <div class="control-label">
+                    <span>Solar Radiation</span>
+                    <span class="control-value" id="v-solar">2.5</span>
+                </div>
+                <input type="range" id="r-solar" min="0" max="10" step="0.1" value="2.5"
+                    oninput="SOLAR=parseFloat(this.value); document.getElementById('v-solar').textContent=parseFloat(this.value).toFixed(1)">
+            </div>
+
+            <div class="control-group">
+                <div class="control-label">
+                    <span>Tree Cooling</span>
+                    <span class="control-value" id="v-cool">3.0</span>
+                </div>
+                <input type="range" id="r-cool" min="0" max="10" step="0.1" value="3.0"
+                    oninput="COOLING=parseFloat(this.value); document.getElementById('v-cool').textContent=parseFloat(this.value).toFixed(1)">
+            </div>
+
+            <div class="control-group">
+                <div class="control-label">
+                    <span>Diffusion</span>
+                    <span class="control-value" id="v-diff">0.10</span>
+                </div>
+                <input type="range" id="r-diff" min="0" max="1" step="0.01" value="0.1"
+                    oninput="DIFFUSION=parseFloat(this.value); document.getElementById('v-diff').textContent=parseFloat(this.value).toFixed(2)">
+            </div>
+
+            <div class="control-group">
+                <div class="control-label">
+                    <span>Deforestation</span>
+                    <span class="control-value" id="v-defor">0.002</span>
+                </div>
+                <input type="range" id="r-defor" min="0" max="0.05" step="0.001" value="0.002"
+                    oninput="DEFOR=parseFloat(this.value); document.getElementById('v-defor').textContent=parseFloat(this.value).toFixed(3)">
+            </div>
+
+            <div class="control-group">
+                <div class="control-label">
+                    <span>Reforestation</span>
+                    <span class="control-value" id="v-refor">0.010</span>
+                </div>
+                <input type="range" id="r-refor" min="0" max="0.05" step="0.001" value="0.01"
+                    oninput="REFOR=parseFloat(this.value); document.getElementById('v-refor').textContent=parseFloat(this.value).toFixed(3)">
+            </div>
+
+            <div class="panel-section-title" style="margin-top:20px;">Camera</div>
+
+            <div class="control-group">
+                <div class="control-label"><span>Elevation</span></div>
+                <input type="range" id="r-elev" min="10" max="80" step="1" value="35"
+                    oninput="camElev=parseFloat(this.value)*Math.PI/180; drawScene()">
+            </div>
+
+            <div class="control-group">
+                <div class="control-label"><span>Rotation</span></div>
+                <input type="range" id="r-rot" min="0" max="360" step="1" value="30"
+                    oninput="camAzim=parseFloat(this.value)*Math.PI/180; drawScene()">
+            </div>
+
+            <div class="control-group">
+                <div class="control-label"><span>Zoom</span></div>
+                <input type="range" id="r-zoom" min="300" max="1200" step="10" value="620"
+                    oninput="camDist=parseFloat(this.value); drawScene()">
+            </div>
+
+        </div>
+
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
